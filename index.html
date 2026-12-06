@@ -1,1 +1,515 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ReBoot — Datoru serviss, PC būve un 3D modelēšana</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #07080c;
+            --bg-card: #0f111a;
+            --bg-card-hover: #151824;
+            --red-main: #ff1e1e;
+            --red-glow: rgba(255, 30, 30, 0.35);
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --border-color: #1f2433;
+        }
 
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            line-height: 1.6;
+            background-image: 
+                radial-gradient(circle at 15% 20%, rgba(255, 30, 30, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 85% 70%, rgba(255, 30, 30, 0.06) 0%, transparent 45%);
+        }
+
+        /* Header */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(7, 8, 12, 0.9);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 15px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 900;
+            font-size: 28px;
+            font-style: italic;
+            color: var(--red-main);
+            text-shadow: 0 0 15px var(--red-glow);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            letter-spacing: -1px;
+        }
+
+        .logo span.power-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 1px;
+        }
+
+        nav {
+            display: flex;
+            gap: 25px;
+            align-items: center;
+        }
+
+        nav a {
+            color: var(--text-main);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        nav a:hover {
+            color: var(--red-main);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .phone-link {
+            color: var(--text-main);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .lang-switch {
+            display: flex;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .lang-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 5px 10px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .lang-btn.active {
+            background: var(--red-main);
+            color: #fff;
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 90px 5% 80px;
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 40px;
+            align-items: center;
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(255, 30, 30, 0.12);
+            border: 1px solid rgba(255, 30, 30, 0.4);
+            color: #ff4d4d;
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .hero h1 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: clamp(32px, 4.5vw, 52px);
+            font-weight: 900;
+            line-height: 1.15;
+            margin-bottom: 20px;
+        }
+
+        .hero h1 span {
+            color: var(--red-main);
+            text-shadow: 0 0 20px var(--red-glow);
+        }
+
+        .hero p {
+            color: var(--text-muted);
+            font-size: 17px;
+            margin-bottom: 32px;
+            max-width: 580px;
+        }
+
+        .hero-btns {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary {
+            background: var(--red-main);
+            color: #fff;
+            padding: 14px 28px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 15px;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 0 20px var(--red-glow);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 30px rgba(255, 30, 30, 0.6);
+        }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            color: var(--text-main);
+            padding: 14px 28px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 15px;
+            border: 1px solid var(--border-color);
+            transition: border-color 0.2s;
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--red-main);
+        }
+
+        .hero-card {
+            background: linear-gradient(145deg, #131622, #0b0d14);
+            border: 1px solid var(--border-color);
+            border-top: 2px solid var(--red-main);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+        }
+
+        .hero-card h3 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 20px;
+            margin-bottom: 15px;
+            color: #fff;
+        }
+
+        .check-list {
+            list-style: none;
+        }
+
+        .check-list li {
+            margin-bottom: 12px;
+            font-size: 14px;
+            color: #d1d5db;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .check-list li::before {
+            content: "⚡";
+            color: var(--red-main);
+        }
+
+        /* Sections */
+        section {
+            padding: 70px 5%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .section-subtitle {
+            color: var(--text-muted);
+            margin-bottom: 40px;
+            font-size: 16px;
+        }
+
+        /* Services Grid */
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 28px;
+            transition: 0.25s;
+        }
+
+        .card:hover {
+            background: var(--bg-card-hover);
+            border-color: rgba(255, 30, 30, 0.5);
+            transform: translateY(-4px);
+        }
+
+        .card-icon {
+            font-size: 30px;
+            margin-bottom: 16px;
+            display: inline-block;
+        }
+
+        .card h3 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 19px;
+            margin-bottom: 10px;
+        }
+
+        .card p {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        /* Cases / Portfolio */
+        .case-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-left: 3px solid var(--red-main);
+            border-radius: 12px;
+            padding: 25px;
+        }
+
+        .case-tag {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--red-main);
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .case-card h4 {
+            font-size: 18px;
+            margin-bottom: 10px;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .case-card p {
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        /* Order Form Section */
+        .order-wrapper {
+            background: linear-gradient(145deg, #111420, #0b0d14);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            padding: 40px;
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 40px;
+        }
+
+        .contact-info-box h3 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 26px;
+            margin-bottom: 15px;
+        }
+
+        .contact-item {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+        }
+
+        .contact-item span {
+            display: block;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .contact-item a {
+            color: #fff;
+            font-weight: 700;
+            font-size: 16px;
+            text-decoration: none;
+        }
+
+        .contact-item a:hover {
+            color: var(--red-main);
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+}
+        .form-row {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 16px;
+}
+        label {
+          display: block;
+          font-size: 13px;
+          font-weight: 600;
+          margin-bottom: 6px;
+          color: #d1d5db;
+}
+        input, select, textarea {
+          width: 100%;
+          background: #07080c;
+          border: 1px solid var(--border-color);
+          color: #fff;
+          padding: 12px 14px;
+          border-radius: 8px;
+          font-family: inherit;
+          font-size: 14px;
+          outline: none;
+          transition: border-color 0.2s;
+}
+        input:focus, select:focus, textarea:focus {
+          border-color: var(--red-main);
+}
+        textarea {
+          resize: vertical;
+          min-height: 110px;
+}
+        footer {
+          border-top: 1px solid var(--border-color);
+          padding: 30px 5%;
+          text-align: center;
+          color: var(--text-muted);
+          font-size: 13px;
+}
+        @media (max-width: 850px) {
+        .hero, .order-wrapper {
+            grid-template-columns: 1fr;
+}
+        .form-row {
+            grid-template-columns: 1fr;
+}
+        nav {
+          display: none;
+}
+}
+
+
+ReB
+
+
+
+
+ot
+Pakalpojumi
+Paveiktie darbi
+Pieteikt remontu / būvi
+📞 +371 29900538
+
+LV
+RU
+
+
+⚡ Datoru serviss • PC būve • 3D drukāšana
+Tehniskie risinājumi, kas atgriež jaudu
+Individuāla datoru komplektēšana jebkuram budžetam, profesionāls remonts, programmatūras konfigurēšana un nestandarta 3D detaļu modelēšana pēc pasūtījuma.
+Pieteikt pasūtījumu →
+Skatīt piemērus
+
+Kāpēc izvēlas ReBoot?
+• PC būve stingri pēc Jūsu budžeta — bez liekām pārmaksām par nevajadzīgām detaļām.
+• Glābjam tehniku pat pēc šķidruma izliešanas, veicam tīrīšanu un ātruma uzlabošanu (SSD).
+• NESTANDARTA 3D modelēšana un druka (PETG, neilons) tehnikai un ražošanas iekārtām.
+• Nestandarta IT uzdevumi: kameru pieslēgšana, Windows optimizācija un speciālās programmas.
+Mūsu pakalpojumi
+Strādājam individuāli ar katru pasūtījumu — no budžeta biroja datora līdz sarežģītām 3D detaļām.
+🖥️
+PC būve pēc pasūtījuma
+Atlasām detaļas, saliekam un notestējam datoru tieši Jūsu budžetam — spēlēm, darbam vai mācībām. Nepārdodam uzcenotus noliktavas modeļus, būvējam tieši Jums.
+🛠️
+Datoru un portatīvo remonts
+Diagnostika, tīrīšana no putekļiem, termopastas maiņa, bojāto komponenšu nomaiņa, veco disku maiņa pret ātriem SSD, tīkla karšu un korpusu remonts.
+⚙️
+Programmatūras iestatīšana
+Windows (arī vieglās LTSC versijas vājiem datoriem) uzstādīšana, draiveri, mediju sistēmas, kā arī Nestandarta ierīču (piem., IP/Xiaomi kameru) integrācija ar PC.
+🧊
+3D modelēšana un 3D druka
+Izveidojam precīzus 3D modeļus salūzušām vai retām detaļām un izdrukājam tās no izturīgiem materiāliem (PETG, neilons u.c.). Ideāli gan sadzīvei, gan iekārtām.
+🖨️
+3D printeru apkalpošana
+Palīdzam ar 3D printeru kalibrēšanu, regulēšanu, problēmu novēršanu un materiālu izvēli kvalitatīvai drukai.
+🚀
+PC profilakse un konsultācijas
+Regulāra tehnikas apkope, pārkaršanas novēršana un godīgi ieteikumi, kā lētāk un efektīvāk uzlabot esošo datoru.
+Reāli piemēri no prakses
+Uzdevumi, kurus esam veiksmīgi atrisinājuši mūsu klientiem.
+3D modelēšana • Ražošana
+Zobrati darbgaldam par 90 € nevis 350 €
+Ražošanas uzņēmums pirka plastmasas aizsargzobratus par 350 €, kas pie pārslodzes lūzt, lai pasargātu dārgo darbgaldu. Mēs precīzi uzmodelējām detaļu un izdrukājām 3 gabalus no īpaši izturīga neilona PETG par 90 € (30 €/gab.).
+Remonts • Optimizācija
+Portatīvā datora glābšana pēc kafijas izliešanas
+Kliente izlēja kafiju uz vāja portatīvā datora, kas bija vajadzīgs filmu skatīšanai. Izjaucām un iztīrījām plati, nomainījām lēno HDD pret SSD, uzstādījām tīkla karti, vieglo Windows 10 LTSC un mediju sistēmu ar spraudņiem — dators atkal strādā ātri.
+Birojs • Nestandarta IT
+Xiaomi kameras savienošana ar biroja Mini PC
+Biroja klientam vajadzēja, lai Xiaomi novērošanas kamera pārraidītu attēlu tieši uz Mini PC monitoru. Nokomplektējām programmatūru un savienojumu tā, lai attēls darbotos stabili un bez aiztures.
+Pieteikt pakalpojumu
+Aprakstiet savu problēmu, vēlamo datora budžetu vai 3D detaļas ideju. Mēs saņemsim Jūsu pieteikumu e-pastā un sazināsimies, lai visu precizētu.
+Tālrunis / WhatsApp
++371 29900538
+E-pasts
+reboot.pc.team@gmail.com
+
+Vārds, Uzvārds *
+Tālrunis vai e-pasts saziņai *
+Pakalpojuma veids
+PC būve pēc budžeta / Сборка ПК на бюджет
+Datora / portatīvā remonts / Ремонт ПК или ноутбука
+Programmatūra un Windows / Настройка софта
+3D modelēšana un druka / 3D-моделирование и печать
+Cits jautājums / Другой вопрос
+
+Problēmas vai pasūtījuma apraksts *
+Nosūtīt pieteikumu
+
+© 2026 ReBoot — Datoru serviss, PC būve un 3D risinājumi. | +371 29900538 | reboot.pc.team@gmail.com
+        function setLang(lang) {
+        document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+        document.querySelectorAll('[data-lv]').forEach(el => {
+        el.innerHTML = el.getAttribute('data-' + lang);
+});
+}
