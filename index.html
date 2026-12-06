@@ -1,606 +1,346 @@
-<!DOCTYPE html>
-<html lang="lv">
+from pathlib import Path
+
+html = r'''<!DOCTYPE html>
+<html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ReBoot — Datoru serviss, PC būve un 3D modelēšana</title>
-    <style>
-        :root {
-            --bg-dark: #07080c;
-            --bg-card: #0f111a;
-            --bg-card-hover: #151824;
-            --red-main: #ff1e1e;
-            --red-glow: rgba(255, 30, 30, 0.35);
-            --text-main: #f3f4f6;
-            --text-muted: #9ca3af;
-            --border-color: #1f2433;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            scroll-behavior: smooth;
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background-color: var(--bg-dark);
-            color: var(--text-main);
-            line-height: 1.6;
-            background-image: 
-                radial-gradient(circle at 15% 20%, rgba(255, 30, 30, 0.09) 0%, transparent 40%),
-                radial-gradient(circle at 85% 70%, rgba(255, 30, 30, 0.07) 0%, transparent 45%);
-        }
-
-        header {
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            background: rgba(7, 8, 12, 0.92);
-            backdrop-filter: blur(12px);
-            border-bottom: 1px solid var(--border-color);
-            padding: 15px 5%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 15px;
-        }
-
-        .logo {
-            font-weight: 900;
-            font-size: 30px;
-            font-style: italic;
-            color: var(--red-main);
-            text-shadow: 0 0 18px var(--red-glow);
-            text-decoration: none;
-            display: flex;
-            align-items: center;
-            letter-spacing: -1px;
-        }
-
-        .power-icon {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            margin: 0 1px;
-        }
-
-        nav {
-            display: flex;
-            gap: 25px;
-            align-items: center;
-        }
-
-        nav a {
-            color: var(--text-main);
-            text-decoration: none;
-            font-size: 14px;
-            font-weight: 500;
-            transition: color 0.2s;
-        }
-
-        nav a:hover {
-            color: var(--red-main);
-        }
-
-        .header-right {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-        }
-
-        .phone-link {
-            color: var(--text-main);
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 14px;
-        }
-
-        .lang-switch {
-            display: flex;
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 6px;
-            overflow: hidden;
-        }
-
-        .lang-btn {
-            background: transparent;
-            border: none;
-            color: var(--text-muted);
-            padding: 6px 11px;
-            font-size: 12px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-
-        .lang-btn.active {
-            background: var(--red-main);
-            color: #fff;
-        }
-
-        .hero {
-            padding: 90px 5% 80px;
-            max-width: 1200px;
-            margin: 0 auto;
-            display: grid;
-            grid-template-columns: 1.2fr 0.8fr;
-            gap: 40px;
-            align-items: center;
-        }
-
-        .badge {
-            display: inline-block;
-            background: rgba(255, 30, 30, 0.12);
-            border: 1px solid rgba(255, 30, 30, 0.4);
-            color: #ff4d4d;
-            padding: 6px 14px;
-            border-radius: 50px;
-            font-size: 13px;
-            font-weight: 600;
-            margin-bottom: 20px;
-        }
-
-        .hero h1 {
-            font-size: clamp(32px, 4.5vw, 50px);
-            font-weight: 900;
-            line-height: 1.15;
-            margin-bottom: 20px;
-        }
-
-        .hero p {
-            color: var(--text-muted);
-            font-size: 17px;
-            margin-bottom: 32px;
-            max-width: 580px;
-        }
-
-        .hero-btns {
-            display: flex;
-            gap: 15px;
-            flex-wrap: wrap;
-        }
-
-        .btn-primary {
-            background: var(--red-main);
-            color: #fff;
-            padding: 14px 28px;
-            border-radius: 8px;
-            text-decoration: none;
-            font-weight: 700;
-            font-size: 15px;
-            border: none;
-            cursor: pointer;
-            box-shadow: 0 0 20px var(--red-glow);
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 0 30px rgba(255, 30, 30, 0.6);
-        }
-
-        .btn-secondary {
-            background: var(--bg-card);
-            color: var(--text-main);
-            padding: 14px 28px;
-            border-radius: 8px;
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 15px;
-            border: 1px solid var(--border-color);
-            transition: border-color 0.2s;
-        }
-
-        .btn-secondary:hover {
-            border-color: var(--red-main);
-        }
-
-        .hero-card {
-            background: linear-gradient(145deg, #131622, #0b0d14);
-            border: 1px solid var(--border-color);
-            border-top: 3px solid var(--red-main);
-            border-radius: 16px;
-            padding: 30px;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
-        }
-
-        .hero-card h3 {
-            font-size: 20px;
-            margin-bottom: 18px;
-            color: #fff;
-        }
-
-        .check-list {
-            list-style: none;
-        }
-
-        .check-list li {
-            margin-bottom: 14px;
-            font-size: 14px;
-            color: #d1d5db;
-            display: flex;
-            align-items: flex-start;
-            gap: 10px;
-        }
-
-        .check-list li::before {
-            content: "⚡";
-            color: var(--red-main);
-        }
-
-        section {
-            padding: 70px 5%;
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-
-        .section-title {
-            font-size: 32px;
-            font-weight: 800;
-            margin-bottom: 10px;
-        }
-
-        .section-subtitle {
-            color: var(--text-muted);
-            margin-bottom: 40px;
-            font-size: 16px;
-        }
-
-        .grid-3 {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 24px;
-        }
-
-        .card {
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 14px;
-            padding: 28px;
-            transition: 0.25s;
-        }
-
-        .card:hover {
-            background: var(--bg-card-hover);
-            border-color: rgba(255, 30, 30, 0.5);
-            transform: translateY(-4px);
-        }
-
-        .card-icon {
-            font-size: 30px;
-            margin-bottom: 16px;
-            display: inline-block;
-        }
-
-        .card h3 {
-            font-size: 19px;
-            margin-bottom: 10px;
-        }
-
-        .card p {
-            color: var(--text-muted);
-            font-size: 14px;
-        }
-
-        .case-card {
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-left: 3px solid var(--red-main);
-            border-radius: 12px;
-            padding: 25px;
-        }
-
-        .case-tag {
-            font-size: 12px;
-            font-weight: 700;
-            text-transform: uppercase;
-            color: var(--red-main);
-            margin-bottom: 8px;
-            display: block;
-        }
-
-        .case-card h4 {
-            font-size: 18px;
-            margin-bottom: 10px;
-        }
-
-        .case-card p {
-            font-size: 14px;
-            color: var(--text-muted);
-        }
-
-        .order-wrapper {
-            background: linear-gradient(145deg, #111420, #0b0d14);
-            border: 1px solid var(--border-color);
-            border-radius: 18px;
-            padding: 40px;
-            display: grid;
-            grid-template-columns: 1fr 1.2fr;
-            gap: 40px;
-        }
-
-        .contact-info-box h3 {
-            font-size: 26px;
-            margin-bottom: 15px;
-        }
-
-        .contact-info-box p {
-            color: var(--text-muted);
-            font-size: 15px;
-        }
-
-        .contact-item {
-            margin-top: 20px;
-            padding: 15px;
-            background: rgba(255, 255, 255, 0.03);
-            border-radius: 10px;
-            border: 1px solid var(--border-color);
-        }
-
-        .contact-item span {
-            display: block;
-            font-size: 12px;
-            color: var(--text-muted);
-            margin-bottom: 4px;
-        }
-
-        .contact-item a {
-            color: #fff;
-            font-weight: 700;
-            font-size: 16px;
-            text-decoration: none;
-        }
-
-        .contact-item a:hover {
-            color: var(--red-main);
-        }
-
-        form {
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-        }
-
-        .form-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 16px;
-        }
-
-        label {
-            display: block;
-            font-size: 13px;
-            font-weight: 600;
-            margin-bottom: 6px;
-            color: #d1d5db;
-        }
-
-        input, select, textarea {
-            width: 100%;
-            background: #07080c;
-            border: 1px solid var(--border-color);
-            color: #fff;
-            padding: 12px 14px;
-            border-radius: 8px;
-            font-family: inherit;
-            font-size: 14px;
-            outline: none;
-            transition: border-color 0.2s;
-        }
-
-        input:focus, select:focus, textarea:focus {
-            border-color: var(--red-main);
-        }
-
-        textarea {
-            resize: vertical;
-            min-height: 110px;
-        }
-
-        footer {
-            border-top: 1px solid var(--border-color);
-            padding: 30px 5%;
-            text-align: center;
-            color: var(--text-muted);
-            font-size: 13px;
-        }
-
-        @media (max-width: 850px) {
-            .hero, .order-wrapper {
-                grid-template-columns: 1fr;
-            }
-            .form-row {
-                grid-template-columns: 1fr;
-            }
-            nav {
-                display: none;
-            }
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080d19">
+  <meta name="description" content="Reboot — сборка и обслуживание компьютеров, ремонт, программные решения и промышленное 3D-моделирование в Латвии.">
+  <title>Reboot PC Team — технологии, которые работают</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Orbitron:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#080d19;--panel:#101827;--panel2:#121e30;--text:#f4f7fc;--muted:#a5b0c2;--red:#f04452;--red2:#ff6570;--line:rgba(255,255,255,.09);--max:1180px}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:88px}body{margin:0;background:var(--bg);color:var(--text);font-family:Manrope,Arial,sans-serif;line-height:1.65;overflow-x:hidden}
+    body:before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(ellipse at 12% 8%,rgba(27,65,112,.25),transparent 42%),radial-gradient(ellipse at 90% 30%,rgba(171,35,54,.12),transparent 36%),linear-gradient(135deg,#080d19,#0b1220 55%,#080d19)}
+    body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.22;background-image:url("data:image/svg+xml,%3Csvg width='220' height='220' viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23e83e50' stroke-width='1.2' opacity='.6'%3E%3Cpath d='M0 42h35l18 18h32v30h30l20 20h40v-25h45M0 166h28l18-18h37v-35h30l17-17h35M110 0v28l18 18v24h30l18 18h44M220 190h-34l-16-16h-27v-30h-25l-18-18H74'/%3E%3Ccircle cx='53' cy='60' r='3'/%3E%3Ccircle cx='135' cy='110' r='3'/%3E%3Ccircle cx='46' cy='148' r='3'/%3E%3Ccircle cx='176' cy='89' r='3'/%3E%3C/g%3E%3C/svg%3E");background-size:220px}
+    a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}.container{width:min(var(--max),calc(100% - 40px));margin:auto}.topbar{position:sticky;top:0;z-index:50;background:rgba(7,12,23,.88);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+    .nav{height:78px;display:flex;align-items:center;justify-content:space-between;gap:22px}.brand{font-family:Orbitron,sans-serif;font-weight:800;letter-spacing:1px;font-size:25px;color:#ff4d5d;text-shadow:0 3px 0 #7d1825,0 0 22px rgba(240,68,82,.28);white-space:nowrap}.power{display:inline-flex;width:21px;height:21px;border:3px solid currentColor;border-top-color:transparent;border-radius:50%;position:relative;vertical-align:-2px;margin:0 1px}.power:before{content:"";position:absolute;width:3px;height:12px;background:currentColor;top:-5px;left:6px;border-radius:4px}
+    .navlinks{display:flex;align-items:center;gap:24px;color:#c5cedb;font-size:13px;font-weight:700}.navlinks a:hover{color:white}.navright{display:flex;align-items:center;gap:12px}.lang{background:#121c2c;color:white;border:1px solid var(--line);border-radius:10px;padding:9px 10px;cursor:pointer;font-weight:800;font-size:12px}.lang option{background:#101827}.menu-toggle{display:none;background:none;border:0;color:white;font-size:25px}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:14px 21px;border-radius:11px;background:linear-gradient(135deg,#fa4c5b,#c92339);color:white;font-weight:800;font-size:14px;border:1px solid rgba(255,255,255,.12);box-shadow:0 10px 28px rgba(226,43,64,.18);transition:.25s;cursor:pointer}.btn:hover{transform:translateY(-3px);box-shadow:0 15px 34px rgba(226,43,64,.3)}.btn.secondary{background:rgba(255,255,255,.045);box-shadow:none;border:1px solid rgba(255,255,255,.16)}.btn.small{padding:10px 14px;font-size:12px}
+    .hero{padding:88px 0 72px;position:relative}.hero-grid{display:grid;grid-template-columns:1.02fr .98fr;align-items:center;gap:45px}.eyebrow{display:inline-flex;align-items:center;gap:9px;color:#ff7580;font-weight:800;font-size:12px;letter-spacing:2px;text-transform:uppercase}.eyebrow:before{content:"";width:26px;height:2px;background:var(--red)}h1{font-size:clamp(42px,5.3vw,68px);line-height:1.08;letter-spacing:-2.5px;margin:20px 0}.accent{color:var(--red2)}.hero p{max-width:570px;color:#b5c0d0;font-size:17px}.hero-actions{display:flex;gap:13px;flex-wrap:wrap;margin-top:30px}.hero-note{display:flex;gap:22px;flex-wrap:wrap;margin-top:34px;color:#9eabbd;font-size:12px}.hero-note span:before{content:"✓";color:#ff5968;font-weight:900;margin-right:8px}
+    .hero-visual{position:relative;min-height:440px;display:flex;align-items:center;justify-content:center}.hero-visual:before{content:"";position:absolute;width:390px;height:390px;border:1px solid rgba(240,68,82,.25);border-radius:50%;box-shadow:0 0 90px rgba(240,68,82,.12),inset 0 0 80px rgba(37,84,135,.13)}.hero-visual img{width:100%;height:420px;object-fit:cover;border-radius:26px;position:relative;border:1px solid rgba(255,255,255,.16);box-shadow:0 30px 80px rgba(0,0,0,.45);mask-image:linear-gradient(90deg,transparent 0%,black 14%,black 88%,transparent 100%)}.floating-card{position:absolute;right:-5px;bottom:22px;background:rgba(14,24,39,.94);border:1px solid rgba(255,255,255,.13);padding:16px 19px;border-radius:14px;box-shadow:0 15px 45px #0008}.floating-card strong{display:block;color:white;font-size:14px}.floating-card small{color:#aab6c8}
+    .trust-strip{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:rgba(255,255,255,.018)}.trust-grid{display:grid;grid-template-columns:repeat(4,1fr);padding:21px 0;gap:20px}.trust-item{display:flex;align-items:center;gap:12px;color:#c3ccda;font-size:13px;font-weight:700}.trust-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:11px;background:rgba(240,68,82,.12);color:#ff6673;font-size:18px}
+    section{padding:86px 0}.section-head{max-width:720px;margin-bottom:38px}.section-head.center{text-align:center;margin-left:auto;margin-right:auto}.section-head h2{font-size:clamp(30px,4vw,43px);line-height:1.15;letter-spacing:-1.3px;margin:12px 0}.section-head p{color:var(--muted);margin:0}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.service-card{background:linear-gradient(145deg,rgba(20,32,50,.96),rgba(12,20,34,.96));border:1px solid var(--line);border-radius:18px;padding:25px;min-height:235px;transition:.25s;position:relative;overflow:hidden}.service-card:after{content:"";position:absolute;width:140px;height:140px;border:1px solid rgba(240,68,82,.12);border-radius:50%;right:-75px;bottom:-75px;box-shadow:0 0 0 18px rgba(240,68,82,.025),0 0 0 36px rgba(240,68,82,.02)}.service-card:hover{transform:translateY(-5px);border-color:rgba(240,68,82,.45);background:linear-gradient(145deg,#17263b,#101a2b)}.service-icon{width:48px;height:48px;border-radius:13px;display:grid;place-items:center;background:rgba(240,68,82,.13);color:#ff6975;font-size:23px;margin-bottom:18px}.service-card h3{margin:0 0 9px;font-size:18px}.service-card p{color:#aab6c7;font-size:13px;margin:0;max-width:330px}
+    .feature-band{background:linear-gradient(110deg,rgba(19,34,54,.94),rgba(12,20,34,.9));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.feature-grid{display:grid;grid-template-columns:1fr 1fr;gap:55px;align-items:center}.feature-image{height:430px;border-radius:22px;overflow:hidden;border:1px solid var(--line);position:relative}.feature-image img{width:100%;height:100%;object-fit:cover}.feature-image:after{content:"";position:absolute;inset:40% 0 0;background:linear-gradient(transparent,rgba(7,12,23,.72))}.feature-copy h2{font-size:39px;line-height:1.15;margin:12px 0 18px}.feature-copy p{color:var(--muted)}.checklist{list-style:none;padding:0;margin:25px 0}.checklist li{padding:8px 0;color:#d4dce7;font-size:14px}.checklist li:before{content:"↗";color:var(--red2);font-weight:900;margin-right:12px}
+    .process{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}.step{padding:22px;border:1px solid var(--line);background:rgba(17,27,43,.75);border-radius:16px}.step-num{font-family:Orbitron,sans-serif;color:#ff6572;font-size:24px}.step h3{font-size:16px;margin:10px 0 6px}.step p{font-size:13px;color:var(--muted);margin:0}
+    .projects{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}.project{background:#101a2a;border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:.25s}.project:hover{transform:translateY(-4px);border-color:rgba(240,68,82,.4)}.project img{width:100%;height:225px;object-fit:cover;display:block}.project-body{padding:22px}.tag{display:inline-block;color:#ff7781;background:rgba(240,68,82,.11);padding:5px 9px;border-radius:6px;font-size:10px;font-weight:800;letter-spacing:.7px;text-transform:uppercase}.project h3{font-size:19px;margin:12px 0 7px}.project p{color:var(--muted);font-size:13px;margin:0}
+    .special-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.special{border-radius:17px;overflow:hidden;background:#111c2c;border:1px solid var(--line)}.special img{height:175px;width:100%;object-fit:cover}.special div{padding:18px}.special h3{margin:0 0 7px;font-size:16px}.special p{margin:0;color:var(--muted);font-size:12px}
+    .pricing-note{display:flex;align-items:center;gap:20px;padding:24px 28px;background:linear-gradient(110deg,rgba(240,68,82,.15),rgba(20,34,54,.7));border:1px solid rgba(240,68,82,.25);border-radius:17px;margin-top:30px}.pricing-note .big{font-size:28px}.pricing-note p{margin:0;color:#c4cedb;font-size:13px}.pricing-note strong{color:white}
+    .faq{max-width:850px;margin:auto}.faq details{background:rgba(17,27,43,.8);border:1px solid var(--line);border-radius:13px;margin:10px 0;padding:0 20px}.faq summary{cursor:pointer;list-style:none;padding:18px 30px 18px 0;font-weight:800;font-size:14px;position:relative}.faq summary:after{content:"+";position:absolute;right:0;color:#ff6673;font-size:22px;top:12px}.faq details[open] summary:after{content:"−"}.faq details p{color:var(--muted);font-size:13px;margin:0;padding:0 0 18px}
+    .contact-section{background:linear-gradient(180deg,transparent,rgba(20,34,54,.55));border-top:1px solid var(--line)}.contact-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:35px;align-items:start}.contact-info h2{font-size:38px;line-height:1.15;margin:12px 0}.contact-info>p{color:var(--muted)}.contact-line{display:flex;gap:13px;align-items:center;margin:20px 0;color:#dce3ed}.contact-line .service-icon{flex:0 0 44px;margin:0}.contact-line small{display:block;color:#9eacbf;font-size:11px}.contact-line strong{font-size:14px}.hours{margin-top:28px;padding:18px;background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:13px;color:#c5cedb;font-size:13px}.hours strong{color:#fff}.form-card{padding:28px;background:rgba(16,26,42,.96);border:1px solid var(--line);border-radius:20px;box-shadow:0 20px 60px #0003}.form-card h3{margin:0 0 6px;font-size:22px}.form-card>p{color:var(--muted);font-size:12px;margin:0 0 22px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{display:flex;flex-direction:column;gap:7px}.field.full{grid-column:1/-1}.field label{font-size:11px;font-weight:800;color:#cbd4e1}.field input,.field select,.field textarea{width:100%;background:#0b1422;color:white;border:1px solid rgba(255,255,255,.12);border-radius:9px;padding:12px 13px;outline:none;font-size:13px}.field input:focus,.field select:focus,.field textarea:focus{border-color:#f04a59;box-shadow:0 0 0 3px rgba(240,68,82,.1)}.field textarea{min-height:115px;resize:vertical}.field select option{background:#101827}.required{color:#ff6875}.form-bottom{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:18px;flex-wrap:wrap}.privacy{font-size:10px;color:#8492a7;max-width:300px}.form-status{font-size:12px;color:#ffb5bb;margin-top:12px;min-height:18px}.hp{position:absolute;left:-9999px}
+    footer{border-top:1px solid var(--line);padding:28px 0;color:#8f9caf;font-size:11px}.footer-inner{display:flex;justify-content:space-between;gap:20px;align-items:center;flex-wrap:wrap}.footer-brand{font-family:Orbitron,sans-serif;color:#ff5968;font-size:19px;font-weight:800}.footer-links{display:flex;gap:18px;flex-wrap:wrap}.footer-links a:hover{color:white}.backtop{position:fixed;right:20px;bottom:20px;width:44px;height:44px;border-radius:12px;background:#ed4051;color:white;display:grid;place-items:center;box-shadow:0 8px 25px #0007;opacity:0;pointer-events:none;transition:.2s;z-index:20}.backtop.show{opacity:1;pointer-events:auto}
+    .reveal{opacity:0;transform:translateY(18px);transition:opacity .65s,transform .65s}.reveal.visible{opacity:1;transform:none}
+    @media(max-width:900px){.navlinks{gap:13px;font-size:11px}.hero-grid{gap:20px}.hero-visual{min-height:350px}.hero-visual img{height:340px}.cards{grid-template-columns:repeat(2,1fr)}.feature-grid{gap:30px}.process{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:700px){.container{width:min(100% - 30px,var(--max))}.nav{height:68px}.menu-toggle{display:block}.navlinks{display:none;position:absolute;top:68px;left:0;right:0;background:#0b1422;padding:20px 25px 24px;border-bottom:1px solid var(--line);flex-direction:column;align-items:flex-start;font-size:14px}.navlinks.open{display:flex}.navright{margin-left:auto}.navright .btn{display:none}.brand{font-size:21px}.hero{padding:58px 0 48px}.hero-grid{grid-template-columns:1fr}.hero-visual{min-height:280px;margin-top:10px}.hero-visual:before{width:260px;height:260px}.hero-visual img{height:290px}.floating-card{right:0;bottom:5px}.hero p{font-size:15px}.trust-grid{grid-template-columns:repeat(2,1fr)}section{padding:64px 0}.cards,.projects,.special-grid,.feature-grid,.contact-grid{grid-template-columns:1fr}.feature-image{height:280px;order:2}.feature-copy h2,.contact-info h2{font-size:31px}.project img{height:195px}.pricing-note{align-items:flex-start;padding:20px}.form-card{padding:21px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.process{grid-template-columns:repeat(2,1fr)}.section-head h2{font-size:32px}}
+    @media(max-width:390px){.trust-grid{grid-template-columns:1fr}.hero-actions .btn{width:100%}.process{grid-template-columns:1fr}.navright{gap:5px}.lang{padding:8px}}
+  </style>
 </head>
 <body>
-
-<header>
-    <a href="#" class="logo">
-        ReB<span class="power-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ff1e1e" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path><line x1="12" y1="2" x2="12" y2="12"></line></svg></span>ot
-    </a>
-
-    <nav>
-        <a href="#services" data-lv="Pakalpojumi" data-ru="Услуги">Pakalpojumi</a>
-        <a href="#cases" data-lv="Paveiktie darbi" data-ru="Примеры работ">Paveiktie darbi</a>
-        <a href="#order" data-lv="Pieteikt pasūtījumu" data-ru="Оставить заявку">Pieteikt pasūtījumu</a>
+<header class="topbar">
+  <div class="container nav">
+    <a class="brand" href="#home" aria-label="Reboot home">REB<span class="power" aria-hidden="true"></span>OT</a>
+    <nav class="navlinks" id="navlinks">
+      <a href="#services" data-i18n="navServices">Услуги</a>
+      <a href="#projects" data-i18n="navProjects">Наш опыт</a>
+      <a href="#about" data-i18n="navAbout">О нас</a>
+      <a href="#faq" data-i18n="navFaq">Вопросы</a>
+      <a href="#contact" data-i18n="navContact">Контакты</a>
     </nav>
-
-    <div class="header-right">
-        <a href="tel:+37129900538" class="phone-link">📞 +371 29900538</a>
-        <div class="lang-switch">
-            <button type="button" class="lang-btn active" onclick="setLang('lv', this)">LV</button>
-            <button type="button" class="lang-btn" onclick="setLang('ru', this)">RU</button>
-        </div>
+    <div class="navright">
+      <select class="lang" id="language" aria-label="Select language">
+        <option value="ru">RU</option><option value="lv">LV</option><option value="en">EN</option>
+      </select>
+      <a class="btn small" href="#contact" data-i18n="navOrder">Оставить заявку</a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Open menu">☰</button>
     </div>
+  </div>
 </header>
 
-<div class="hero">
-    <div>
-        <div class="badge" data-lv="⚡ Datoru serviss • PC būve • 3D drukāšana" data-ru="⚡ Ремонт ПК • Сборка на бюджет • 3D-печать">⚡ Datoru serviss • PC būve • 3D drukāšana</div>
-        <h1 data-lv="Tehniskie risinājumi, kas atgriež jaudu" data-ru="Технические решения, которые возвращают мощность">Tehniskie risinājumi, kas atgriež jaudu</h1>
-        <p data-lv="Individuāla datoru komplektēšana jebkuram budžetam, profesionāls remonts, programmatūras konfigurēšana un nestandarta 3D detaļu modelēšana pēc pasūtījuma." data-ru="Индивидуальная сборка компьютеров под любой бюджет, профессиональный ремонт, настройка софта и 3D-моделирование деталей на заказ.">Individuāla datoru komplektēšana jebkuram budžetam, profesionāls remonts, programmatūras konfigurēšana un nestandarta 3D detaļu modelēšana pēc pasūtījuma.</p>
-        <div class="hero-btns">
-            <a href="#order" class="btn-primary" data-lv="Pieteikt pasūtījumu →" data-ru="Оставить заявку →">Pieteikt pasūtījumu →</a>
-            <a href="#cases" class="btn-secondary" data-lv="Skatīt piemērus" data-ru="Примеры работ">Skatīt piemērus</a>
+<main>
+  <section class="hero" id="home">
+    <div class="container hero-grid">
+      <div class="reveal">
+        <span class="eyebrow" data-i18n="heroEyebrow">REBOOT PC TEAM · LATVIA</span>
+        <h1 data-i18n="heroTitle">Технологии,<br>которые <span class="accent">работают.</span></h1>
+        <p data-i18n="heroText">Собираем компьютеры под реальные задачи, возвращаем технике скорость, настраиваем программные решения и создаём точные 3D-модели деталей.</p>
+        <div class="hero-actions">
+          <a class="btn" href="#contact" data-i18n="heroCta">Обсудить задачу <span>→</span></a>
+          <a class="btn secondary" href="#services" data-i18n="heroMore">Посмотреть услуги</a>
         </div>
+        <div class="hero-note"><span data-i18n="heroNote1">Подбор под бюджет</span><span data-i18n="heroNote2">Б/у и новые комплектующие</span><span data-i18n="heroNote3">Индивидуальный подход</span></div>
+      </div>
+      <div class="hero-visual reveal">
+        <img src="https://images.unsplash.com/photo-1587202372634-32705e3bf49c?auto=format&fit=crop&w=1200&q=85" alt="Современный игровой компьютер с подсветкой">
+        <div class="floating-card"><strong data-i18n="floatTitle">От идеи до результата</strong><small data-i18n="floatText">ПК · ремонт · софт · 3D</small></div>
+      </div>
     </div>
+  </section>
 
-    <div class="hero-card">
-        <h3 data-lv="Kāpēc izvēlas ReBoot?" data-ru="Почему выбирают ReBoot?">Kāpēc izvēlas ReBoot?</h3>
-        <ul class="check-list">
-            <li data-lv="PC būve stingri pēc Jūsu budžeta — bez pārmaksām par nevajadzīgām detaļām." data-ru="Сборка ПК строго под ваш бюджет — без переплат за ненужные комплектующие.">PC būve stingri pēc Jūsu budžeta — bez pārmaksām par nevajadzīgām detaļām.</li>
-            <li data-lv="Glābjam tehniku pat pēc šķidruma izliešanas, veicam tīrīšanu un ātruma uzlabošanu (SSD)." data-ru="Спасаем технику даже после залития, проводим чистку и ускорение (замена HDD на SSD).">Glābjam tehniku pat pēc šķidruma izliešanas, veicam tīrīšanu un ātruma uzlabošanu (SSD).</li>
-            <li data-lv="Precīza 3D modelēšana un druka (PETG, neilons) tehnikai un iekārtām." data-ru="Точное 3D-моделирование и печать (PETG, нейлон) для техники и оборудования.">Precīza 3D modelēšana un druka (PETG, neilons) tehnikai un iekārtām.</li>
-            <li data-lv="Nestandarta IT uzdevumi: kameru pieslēgšana, Windows optimizācija un speciālās programmas." data-ru="Нестандартные IT-задачи: подключение камер к ПК, оптимизация Windows и настройка софта.">Nestandarta IT uzdevumi: kameru pieslēgšana, Windows optimizācija un speciālās programmas.</li>
+  <div class="trust-strip">
+    <div class="container trust-grid">
+      <div class="trust-item"><span class="trust-icon">⚙</span><span data-i18n="trust1">Компьютеры под конкретные задачи</span></div>
+      <div class="trust-item"><span class="trust-icon">⌁</span><span data-i18n="trust2">Практичные программные решения</span></div>
+      <div class="trust-item"><span class="trust-icon">◇</span><span data-i18n="trust3">3D-моделирование деталей</span></div>
+      <div class="trust-item"><span class="trust-icon">↻</span><span data-i18n="trust4">Поддержка после работы</span></div>
+    </div>
+  </div>
+
+  <section id="services">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow" data-i18n="servicesEyebrow">ЧТО МЫ ДЕЛАЕМ</span>
+        <h2 data-i18n="servicesTitle">Компьютерные задачи —<br><span class="accent">наша специализация.</span></h2>
+        <p data-i18n="servicesText">От подбора комплектующих до настройки программ и изготовления нестандартных деталей. Сначала разбираемся, что именно вам нужно, а затем предлагаем подходящее решение.</p>
+      </div>
+      <div class="cards">
+        <article class="service-card reveal"><div class="service-icon">▣</div><h3 data-i18n="s1t">Сборка компьютеров</h3><p data-i18n="s1p">Подбираем и собираем ПК для дома, работы, игр, монтажа, FPV и других конкретных задач. Возможны новые и проверенные б/у комплектующие.</p></article>
+        <article class="service-card reveal"><div class="service-icon">⌁</div><h3 data-i18n="s2t">Ремонт и обслуживание</h3><p data-i18n="s2p">Диагностика, чистка от пыли, замена термопасты и термопрокладок, апгрейд, поиск неисправностей и обслуживание ноутбуков и ПК.</p></article>
+        <article class="service-card reveal"><div class="service-icon">⌘</div><h3 data-i18n="s3t">Программное обеспечение</h3><p data-i18n="s3p">Установка и настройка операционных систем, драйверов, нужных программ, периферии и специализированного ПО.</p></article>
+        <article class="service-card reveal"><div class="service-icon">◈</div><h3 data-i18n="s4t">3D-моделирование деталей</h3><p data-i18n="s4p">Воссоздаём по образцу промышленные и технические детали: крепления, шестерни, переходники, корпуса и другие элементы.</p></article>
+        <article class="service-card reveal"><div class="service-icon">▤</div><h3 data-i18n="s5t">3D-печать и прототипы</h3><p data-i18n="s5p">Помогаем подготовить модель к печати, подобрать материал и изготовить деталь с учётом формы, нагрузки и условий эксплуатации.</p></article>
+        <article class="service-card reveal"><div class="service-icon">◎</div><h3 data-i18n="s6t">Настройка систем и камер</h3><p data-i18n="s6p">Настраиваем мини-компьютеры, подключение камер, сетевые решения и программы для управления оборудованием.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="feature-band" id="about">
+    <div class="container feature-grid">
+      <div class="feature-image reveal"><img src="https://images.unsplash.com/photo-1593640408182-31c70c8268f5?auto=format&fit=crop&w=1100&q=85" alt="Рабочее место для сборки и обслуживания компьютеров"></div>
+      <div class="feature-copy reveal">
+        <span class="eyebrow" data-i18n="aboutEyebrow">О КОМАНДЕ REBOOT</span>
+        <h2 data-i18n="aboutTitle">Не просто продаём железо. <span class="accent">Решаем задачи.</span></h2>
+        <p data-i18n="aboutText">Мы считаем, что хороший компьютер — не обязательно самый дорогой. Важно понимать, для чего он нужен. Если устройство используется для браузера, документов или управления оборудованием, нет смысла переплачивать за ненужную мощность.</p>
+        <ul class="checklist">
+          <li data-i18n="aboutLi1">Подбираем комплектующие под реальные потребности</li>
+          <li data-i18n="aboutLi2">Проверяем и обслуживаем б/у детали перед сборкой</li>
+          <li data-i18n="aboutLi3">Можем собрать систему из новых комплектующих по запросу</li>
+          <li data-i18n="aboutLi4">Объясняем варианты простым и понятным языком</li>
+          <li data-i18n="aboutLi5">Остаёмся на связи, если после работы возник вопрос</li>
         </ul>
+        <a class="btn" href="#contact" data-i18n="aboutCta">Расскажите, что вам нужно →</a>
+      </div>
     </div>
-</div>
+  </section>
 
-<section id="services">
-    <h2 class="section-title" data-lv="Mūsu pakalpojumi" data-ru="Наши услуги">Mūsu pakalpojumi</h2>
-    <p class="section-subtitle" data-lv="Strādājam individuāli ar katru pasūtījumu — no budžeta biroja datora līdz sarežģītām 3D detaļām." data-ru="Работаем индивидуально с каждым заказом — от бюджетного офисного ПК до сложных 3D-деталей.">Strādājam individuāli ar katru pasūtījumu — no budžeta biroja datora līdz sarežģītām 3D detaļām.</p>
-
-    <div class="grid-3">
-        <div class="card">
-            <span class="card-icon">🖥️</span>
-            <h3 data-lv="PC būve pēc pasūtījuma" data-ru="Сборка ПК на заказ">PC būve pēc pasūtījuma</h3>
-            <p data-lv="Atlasām detaļas, saliekam un notestējam datoru tieši Jūsu budžetam — spēlēm, darbam vai mācībām. Nepārdodam gatavus noliktavas modeļus, būvējam tieši Jums." data-ru="Подбираем комплектующие, собираем и тестируем компьютер строго под ваш бюджет — для игр, работы или учёбы. Не продаём готовые шаблоны, собираем лично для вас.">Atlasām detaļas, saliekam un notestējam datoru tieši Jūsu budžetam — spēlēm, darbam vai mācībām. Nepārdodam gatavus noliktavas modeļus, būvējam tieši Jums.</p>
-        </div>
-
-        <div class="card">
-            <span class="card-icon">🛠️</span>
-            <h3 data-lv="Datoru un portatīvo remonts" data-ru="Ремонт ПК и ноутбуков">Datoru un portatīvo remonts</h3>
-            <p data-lv="Diagnostika, tīrīšana no putekļiem, termopastas maiņa, bojāto komponenšu nomaiņa, veco disku maiņa pret ātriem SSD, tīkla karšu un korpusu remonts." data-ru="Диагностика, чистка от пыли, замена термопасты, ремонт после попадания жидкости, замена старых HDD на быстрые SSD и замена сетевых карт.">Diagnostika, tīrīšana no putekļiem, termopastas maiņa, bojāto komponenšu nomaiņa, veco disku maiņa pret ātriem SSD, tīkla karšu un korpusu remonts.</p>
-        </div>
-
-        <div class="card">
-            <span class="card-icon">⚙️</span>
-            <h3 data-lv="Programmatūras iestatīšana" data-ru="Настройка софта и Windows">Programmatūras iestatīšana</h3>
-            <p data-lv="Windows (arī vieglās LTSC versijas vājiem datoriem) uzstādīšana, draiveri, mediju sistēmas, kā arī nestandarta ierīču (piem., IP/Xiaomi kameru) integrācija ar PC." data-ru="Установка Windows (включая лёгкие версии LTSC для слабых ПК), драйверы, медиа-системы, а также интеграция камер (например, Xiaomi) с компьютером.">Windows (arī vieglās LTSC versijas vājiem datoriem) uzstādīšana, draiveri, mediju sistēmas, kā arī nestandarta ierīču (piem., IP/Xiaomi kameru) integrācija ar PC.</p>
-        </div>
-
-        <div class="card">
-            <span class="card-icon">🧊</span>
-            <h3 data-lv="3D modelēšana un 3D druka" data-ru="3D-моделирование и 3D-печать">3D modelēšana un 3D druka</h3>
-            <p data-lv="Izveidojam precīzus 3D modeļus salūzušām vai retām detaļām un izdrukājam tās no izturīgiem materiāliem (PETG, neilons u.c.). Ideāli gan sadzīvei, gan iekārtām." data-ru="Создаём точные 3D-модели сломанных или редких деталей и печатаем их из прочных материалов (PETG, нейлон и др.) для техники, быта и производства.">Izveidojam precīzus 3D modeļus salūzušām vai retām detaļām un izdrukājam tās no izturīgiem materiāliem (PETG, neilons u.c.). Ideāli gan sadzīvei, gan iekārtām.</p>
-        </div>
-
-        <div class="card">
-            <span class="card-icon">🖨️</span>
-            <h3 data-lv="3D printeru apkalpošana" data-ru="Обслуживание 3D-принтеров">3D printeru apkalpošana</h3>
-            <p data-lv="Palīdzam ar 3D printeru kalibrēšanu, regulēšanu, problēmu novēršanu un materiālu izvēli kvalitatīvai drukai." data-ru="Помогаем с настройкой, калибровкой, обслуживанием 3D-принтеров и подбором пластика под конкретные задачи.">Palīdzam ar 3D printeru kalibrēšanu, regulēšanu, problēmu novēršanu un materiālu izvēli kvalitatīvai drukai.</p>
-        </div>
-
-        <div class="card">
-            <span class="card-icon">🚀</span>
-            <h3 data-lv="PC profilakse un konsultācijas" data-ru="Обслуживание и консультации">PC profilakse un konsultācijas</h3>
-            <p data-lv="Regulāra tehnikas apkope, pārkaršanas novēršana un godīgi ieteikumi, kā lētāk un efektīvāk uzlabot esošo datoru." data-ru="Регулярное обслуживание техники, устранение перегрева и честные рекомендации, как выгодно проапгрейдить ваш текущий ПК.">Regulāra tehnikas apkope, pārkaršanas novēršana un godīgi ieteikumi, kā lētāk un efektīvāk uzlabot esošo datoru.</p>
-        </div>
+  <section>
+    <div class="container">
+      <div class="section-head center reveal">
+        <span class="eyebrow" data-i18n="processEyebrow">ПРОСТО И ПОНЯТНО</span>
+        <h2 data-i18n="processTitle">Как проходит работа</h2>
+        <p data-i18n="processText">Каждый заказ начинается с разговора. Никаких случайных комплектующих и непонятных решений.</p>
+      </div>
+      <div class="process">
+        <div class="step reveal"><div class="step-num">01</div><h3 data-i18n="step1t">Заявка</h3><p data-i18n="step1p">Вы описываете задачу и оставляете контакты.</p></div>
+        <div class="step reveal"><div class="step-num">02</div><h3 data-i18n="step2t">Обсуждение</h3><p data-i18n="step2p">Мы уточняем детали, возможности и желаемый бюджет.</p></div>
+        <div class="step reveal"><div class="step-num">03</div><h3 data-i18n="step3t">Решение</h3><p data-i18n="step3p">Согласовываем комплектующие, работы, сроки и стоимость.</p></div>
+        <div class="step reveal"><div class="step-num">04</div><h3 data-i18n="step4t">Готово</h3><p data-i18n="step4p">Выполняем работу, проверяем результат и передаём заказ.</p></div>
+      </div>
     </div>
-</section>
+  </section>
 
-<section id="cases">
-    <h2 class="section-title" data-lv="Reāli piemēri no prakses" data-ru="Реальные примеры из практики">Reāli piemēri no prakses</h2>
-    <p class="section-subtitle" data-lv="Uzdevumi, kurus esam veiksmīgi atrisinājuši mūsu klientiem." data-ru="Задачи, которые мы успешно решили для наших клиентов.">Uzdevumi, kurus esam veiksmīgi atrisinājuši mūsu klientiem.</p>
-
-    <div class="grid-3">
-        <div class="case-card">
-            <span class="case-tag" data-lv="3D modelēšana • Ražošana" data-ru="3D-моделирование • Производство">3D modelēšana • Ražošana</span>
-            <h4 data-lv="Zobrati darbgaldam par 90 € nevis 350 €" data-ru="Шестерёнки для станка за 90 € вместо 350 €">Zobrati darbgaldam par 90 € nevis 350 €</h4>
-            <p data-lv="Ražošanas uzņēmums pirka plastmasas aizsargzobratus par 350 €, kas pie pārslodzes lūzt, lai pasargātu dārgo darbgaldu. Mēs precīzi uzmodelējām detaļu un izdrukājām 3 gabalus no īpaši izturīga neilona PETG par 90 € (30 €/gab.)." data-ru="Завод покупал защитные пластиковые шестерёнки по 350 €, которые должны ломаться при заклинивании, спасая дорогой станок. Мы точно смоделировали деталь и напечатали 3 штуки из прочного нейлонового PETG за 90 € (по 30 € за штуку).">Ražošanas uzņēmums pirka plastmasas aizsargzobratus par 350 €, kas pie pārslodzes lūzt, lai pasargātu dārgo darbgaldu. Mēs precīzi uzmodelējām detaļu un izdrukājām 3 gabalus no īpaši izturīga neilona PETG par 90 € (30 €/gab.).</p>
-        </div>
-
-        <div class="case-card">
-            <span class="case-tag" data-lv="Remonts • Optimizācija" data-ru="Ремонт • Оптимизация">Remonts • Optimizācija</span>
-            <h4 data-lv="Portatīvā datora glābšana pēc kafijas izliešanas" data-ru="Спасение ноутбука после пролитого кофе">Portatīvā datora glābšana pēc kafijas izliešanas</h4>
-            <p data-lv="Kliente izlēja kafiju uz vāja portatīvā datora, kas bija vajadzīgs filmu skatīšanai. Izjaucām un iztīrījām plati, nomainījām lēno HDD pret SSD, uzstādījām tīkla karti, vieglo Windows 10 LTSC un mediju sistēmu — dators atkal strādā ātri." data-ru="Клиентка пролила кофе на слабый ноутбук, нужный для просмотра фильмов. Мы разобрали и очистили плату, заменили старый HDD на SSD, установили сетевую карту, лёгкую Windows 10 LTSC и медиа-систему с плагинами.">Kliente izlēja kafiju uz vāja portatīvā datora, kas bija vajadzīgs filmu skatīšanai. Izjaucām un iztīrījām plati, nomainījām lēno HDD pret SSD, uzstādījām tīkla karti, vieglo Windows 10 LTSC un mediju sistēmu — dators atkal strādā ātri.</p>
-        </div>
-
-        <div class="case-card">
-            <span class="case-tag" data-lv="Birojs • Nestandarta IT" data-ru="Офис • Нестандартное IT">Birojs • Nestandarta IT</span>
-            <h4 data-lv="Xiaomi kameras savienošana ar biroja Mini PC" data-ru="Вывод изображения с камеры Xiaomi на Mini PC">Xiaomi kameras savienošana ar biroja Mini PC</h4>
-            <p data-lv="Biroja klientam vajadzēja, lai Xiaomi novērošanas kamera pārraidītu attēlu tieši uz Mini PC monitoru. Nokomplektējām programmatūru un savienojumu tā, lai attēls darbotos stabili un bez aiztures." data-ru="Клиенту из офиса требовалось, чтобы камера Xiaomi транслировала картинку прямо на офисный Mini PC. Мы настроили софт и подключение так, чтобы изображение работало стабильно.">Biroja klientam vajadzēja, lai Xiaomi novērošanas kamera pārraidītu attēlu tieši uz Mini PC monitoru. Nokomplektējām programmatūru un savienojumu tā, lai attēls darbotos stabili un bez aiztures.</p>
-        </div>
+  <section id="projects">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow" data-i18n="projectsEyebrow">ПРАКТИЧЕСКИЙ ОПЫТ</span>
+        <h2 data-i18n="projectsTitle">Когда техника снова<br><span class="accent">работает как нужно.</span></h2>
+        <p data-i18n="projectsText">Несколько примеров технических задач, с которыми мы работали: от восстановления старого оборудования до индивидуальных деталей и программных решений.</p>
+      </div>
+      <div class="projects">
+        <article class="project reveal"><img src="https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=1000&q=85" alt="Старый ноутбук на рабочем столе"><div class="project-body"><span class="tag" data-i18n="caseTag1">Обслуживание · апгрейд</span><h3 data-i18n="case1t">Вторая жизнь старого ноутбука</h3><p data-i18n="case1p">Старый ноутбук стал заметно отзывчивее после установки SSD, увеличения оперативной памяти, обслуживания, настройки драйверов и облегчённой операционной системы. Дополнительно настроили программы для комфортного домашнего использования.</p></div></article>
+        <article class="project reveal"><img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1000&q=85" alt="Техническая деталь и инженерная работа"><div class="project-body"><span class="tag" data-i18n="caseTag2">3D-моделирование</span><h3 data-i18n="case2t">Восстановление промышленной шестерни</h3><p data-i18n="case2p">По фрагментам сломанной детали восстановили геометрию, подготовили модель, подобрали материал и изготовили несколько экземпляров для производственного оборудования.</p></div></article>
+        <article class="project reveal"><img src="https://images.unsplash.com/photo-1558002038-1055907df827?auto=format&fit=crop&w=1000&q=85" alt="Камера видеонаблюдения"><div class="project-body"><span class="tag" data-i18n="caseTag3">Сети · программное обеспечение</span><h3 data-i18n="case3t">Управление камерой через компьютер</h3><p data-i18n="case3p">Настроили мини-компьютер и программное решение для подключения и управления Wi-Fi-камерой без постоянного использования телефона. Предусмотрели сетевое подключение по Wi-Fi и кабелю.</p></div></article>
+        <article class="project reveal"><img src="https://images.unsplash.com/photo-1581092795360-fd1ca04f0952?auto=format&fit=crop&w=1000&q=85" alt="Проектирование технической детали"><div class="project-body"><span class="tag" data-i18n="caseTag4">3D-моделирование · авто</span><h3 data-i18n="case4t">Индивидуальные автомобильные крепления</h3><p data-i18n="case4p">По реальной детали измерили сложную форму, изгибы и посадочные места, затем смоделировали пластиковые крепления и вставки, точно подогнанные под конкретный элемент автомобиля.</p></div></article>
+      </div>
+      <p style="color:#7f8da2;font-size:10px;margin-top:17px" data-i18n="imageNote">Иллюстративные фотографии. Изображения показывают тип работ, а не обязательно конкретные детали проектов.</p>
     </div>
-</section>
+  </section>
 
-<section id="order">
-    <div class="order-wrapper">
-        <div class="contact-info-box">
-            <h3 data-lv="Pieteikt pakalpojumu" data-ru="Оставить заявку">Pieteikt pakalpojumu</h3>
-            <p data-lv="Aprakstiet savu problēmu, vēlamo datora budžetu vai 3D detaļas ideju. Mēs saņemsim Jūsu pieteikumu e-pastā un sazināsimies, lai visu precizētu." data-ru="Опишите вашу проблему, желаемый бюджет на сборку ПК или задачу по 3D-моделированию. Заявка сразу придёт нам на почту, и мы свяжемся с вами для обсуждения деталей.">Aprakstiet savu problēmu, vēlamo datora budžetu vai 3D detaļas ideju. Mēs saņemsim Jūsu pieteikumu e-pastā un sazināsimies, lai visu precizētu.</p>
+  <section class="feature-band">
+    <div class="container">
+      <div class="section-head center reveal">
+        <span class="eyebrow" data-i18n="specialEyebrow">НЕ ТОЛЬКО ОБЫЧНЫЙ ПК</span>
+        <h2 data-i18n="specialTitle">Компьютер должен подходить <span class="accent">именно вам.</span></h2>
+        <p data-i18n="specialText">Подбираем конфигурацию под сценарий использования — без лишних затрат на функции, которые вам не понадобятся.</p>
+      </div>
+      <div class="special-grid">
+        <article class="special reveal"><img src="https://images.unsplash.com/photo-1593640495253-23196b27a87f?auto=format&fit=crop&w=900&q=85" alt="Домашний компьютер"><div><h3 data-i18n="sp1t">Дом и повседневные задачи</h3><p data-i18n="sp1p">Интернет, документы, фильмы, учёба и повседневная работа.</p></div></article>
+        <article class="special reveal"><img src="https://images.unsplash.com/photo-1593305841991-05c297ba4575?auto=format&fit=crop&w=900&q=85" alt="Игровой компьютер"><div><h3 data-i18n="sp2t">Игры и симуляторы</h3><p data-i18n="sp2p">Подбираем баланс процессора, видеокарты, памяти и охлаждения.</p></div></article>
+        <article class="special reveal"><img src="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=85" alt="Электронные компоненты"><div><h3 data-i18n="sp3t">Специализированные системы</h3><p data-i18n="sp3p">Для FPV, видеонаблюдения, управления оборудованием и других задач.</p></div></article>
+      </div>
+      <div class="pricing-note reveal"><div class="big">↗</div><p data-i18n="priceText"><strong>Стоимость рассчитывается индивидуально.</strong> Она зависит от задачи, выбранных комплектующих, материалов и объёма работы. Сначала обсудим решение — затем согласуем цену. Никаких скрытых обязательств.</p></div>
+    </div>
+  </section>
 
-            <div class="contact-item">
-                <span data-lv="Tālrunis / WhatsApp" data-ru="Телефон / WhatsApp">Tālrunis / WhatsApp</span>
-                <a href="tel:+37129900538">+371 29900538</a>
-            </div>
+  <section id="faq">
+    <div class="container">
+      <div class="section-head center reveal"><span class="eyebrow" data-i18n="faqEyebrow">ЕСТЬ ВОПРОСЫ?</span><h2 data-i18n="faqTitle">Ответы перед заказом</h2></div>
+      <div class="faq reveal">
+        <details><summary data-i18n="q1">Вы собираете компьютеры только из новых деталей?</summary><p data-i18n="a1">Нет. Можно использовать проверенные б/у комплектующие — это помогает уложиться в бюджет. По запросу можем подобрать и новые детали из магазинов.</p></details>
+        <details><summary data-i18n="q2">Можно ли заказать компьютер под определённую задачу?</summary><p data-i18n="a2">Да. Расскажите, какие программы и устройства вы используете. Мы предложим конфигурацию с подходящей производительностью и без ненужных расходов.</p></details>
+        <details><summary data-i18n="q3">Вы ремонтируете любые ноутбуки?</summary><p data-i18n="a3">Мы рассматриваем разные модели, но не обещаем ремонт каждого устройства. Сначала оцениваем состояние, конструкцию, доступность деталей и целесообразность ремонта.</p></details>
+        <details><summary data-i18n="q4">Как заказать 3D-модель детали?</summary><p data-i18n="a4">Опишите назначение детали и приложите фотографии или чертёж в ответном письме после связи с нами. Для точной модели может понадобиться физический образец и измерения.</p></details>
+        <details><summary data-i18n="q5">Сколько стоит работа?</summary><p data-i18n="a5">Единого прайс-листа нет: цена зависит от сложности задачи, комплектующих и материалов. До начала работы мы обсудим объём и согласуем стоимость.</p></details>
+        <details><summary data-i18n="q6">Можно ли получить помощь после выполнения заказа?</summary><p data-i18n="a6">Да. Если после выполненной работы возникнет вопрос или понадобится консультация по результату, свяжитесь с нами — постараемся помочь.</p></details>
+      </div>
+    </div>
+  </section>
 
-            <div class="contact-item">
-                <span data-lv="E-pasts" data-ru="Электронная почта">E-pasts</span>
-                <a href="mailto:reboot.pc.team@gmail.com">reboot.pc.team@gmail.com</a>
-            </div>
-        </div>
-
-        <form action="https://formsubmit.co/reboot.pc.team@gmail.com" method="POST">
-            <input type="hidden" name="_subject" value="Jauns pasūtījums no ReBoot mājaslapas!">
-            <input type="hidden" name="_captcha" value="false">
-
-            <div class="form-row">
-                <div>
-                    <label for="name" data-lv="Vārds, Uzvārds *" data-ru="Имя, Фамилия *">Vārds, Uzvārds *</label>
-                    <input type="text" id="name" name="Vards_Uzvards" required placeholder="Jānis Bērziņš / Иван Иванов">
-                </div>
-                <div>
-                    <label for="contact" data-lv="Tālrunis vai e-pasts *" data-ru="Телефон или e-mail *">Tālrunis vai e-pasts *</label>
-                    <input type="text" id="contact" name="Kontakts" required placeholder="+371 2XXXXXXX">
-                </div>
-            </div>
-
-            <div>
-                <label for="service" data-lv="Pakalpojuma veids" data-ru="Тип услуги">Pakalpojuma veids</label>
-                <select id="service" name="Pakalpojums">
-                    <option value="PC būve pēc budžeta">PC būve pēc budžeta / Сборка ПК на бюджет</option>
-                    <option value="Datora / portatīvā remonts">Datora / portatīvā remonts / Ремонт ПК или ноутбука</option>
-                    <option value="Programmatūra un Windows">Programmatūra un Windows / Настройка софта</option>
-                    <option value="3D modelēšana un druka">3D modelēšana un druka / 3D-моделирование и печать</option>
-                    <option value="Cits jautājums">Cits jautājums / Другой вопрос</option>
-                </select>
-            </div>
-
-            <div>
-                <label for="message" data-lv="Problēmas vai pasūtījuma apraksts *" data-ru="Описание проблемы или заказа *">Problēmas vai pasūtījuma apraksts *</label>
-                <textarea id="message" name="Apraksts" required placeholder="Aprakstiet, kas noticis ar datoru, kāds ir budžets vai kāda detaļa jāuzmodelē..."></textarea>
-            </div>
-
-            <button type="submit" class="btn-primary" data-lv="Nosūtīt pieteikumu" data-ru="Отправить заявку">Nosūtīt pieteikumu</button>
+  <section class="contact-section" id="contact">
+    <div class="container contact-grid">
+      <div class="contact-info reveal">
+        <span class="eyebrow" data-i18n="contactEyebrow">ДАВАЙТЕ ОБСУДИМ</span>
+        <h2 data-i18n="contactTitle">Есть задача?<br><span class="accent">Мы на связи.</span></h2>
+        <p data-i18n="contactText">Опишите, что нужно сделать. Мы ознакомимся с заявкой и свяжемся с вами, чтобы уточнить детали и обсудить дальнейшие шаги.</p>
+        <a class="contact-line" href="tel:+37129900538"><span class="service-icon">☎</span><span><small data-i18n="phoneLabel">Телефон</small><strong>+371 29900538</strong></span></a>
+        <a class="contact-line" href="mailto:reboot.pc.team@gmail.com"><span class="service-icon">✉</span><span><small data-i18n="emailLabel">Электронная почта</small><strong>reboot.pc.team@gmail.com</strong></span></a>
+        <div class="hours"><strong data-i18n="hoursTitle">Время для звонков и встреч</strong><br><span data-i18n="hoursDays">Понедельник — пятница</span><br><b>14:00–21:00</b><br><span data-i18n="hoursNote">В другое время можно договориться заранее. Суббота и воскресенье — выходные.</span></div>
+      </div>
+      <div class="form-card reveal">
+        <h3 data-i18n="formTitle">Отправить заявку</h3>
+        <p data-i18n="formText">Заполните форму — поля со звёздочкой обязательны.</p>
+        <form id="requestForm">
+          <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off">
+          <div class="form-grid">
+            <div class="field"><label for="fullname"><span data-i18n="fName">Имя и фамилия</span> <span class="required">*</span></label><input id="fullname" name="Имя и фамилия" type="text" required maxlength="100" placeholder=" "></div>
+            <div class="field"><label for="phone"><span data-i18n="fPhone">Телефон</span> <span class="required">*</span></label><input id="phone" name="Телефон" type="tel" required maxlength="30" placeholder="+371 ..."></div>
+            <div class="field full"><label for="email"><span data-i18n="fEmail">Электронная почта</span> <span class="required">*</span></label><input id="email" name="Email клиента" type="email" required maxlength="150" placeholder="name@example.com"></div>
+            <div class="field full"><label for="service"><span data-i18n="fService">Какая услуга вас интересует?</span> <span class="required">*</span></label><select id="service" name="Тип заявки" required><option value="" data-i18n="choose">Выберите услугу</option><option data-i18n="opt1">Сборка компьютера</option><option data-i18n="opt2">Ремонт / обслуживание</option><option data-i18n="opt3">Программное обеспечение</option><option data-i18n="opt4">3D-моделирование / печать</option><option data-i18n="opt5">Камеры / сети / оборудование</option><option data-i18n="opt6">Консультация</option><option data-i18n="opt7">Другое</option></select></div>
+            <div class="field full"><label for="details"><span data-i18n="fDetails">Опишите вашу задачу</span> <span class="required">*</span></label><textarea id="details" name="Описание заявки" required maxlength="4000" data-i18n-placeholder="detailsPlaceholder" placeholder="Расскажите подробнее о задаче, устройстве или желаемом результате..."></textarea></div>
+          </div>
+          <div class="form-bottom"><span class="privacy" data-i18n="privacy">Нажимая «Отправить заявку», вы соглашаетесь на использование указанных контактов для ответа на ваш запрос.</span><button class="btn" id="submitBtn" type="submit" data-i18n="send">Отправить заявку →</button></div>
+          <div class="form-status" id="formStatus" role="status" aria-live="polite"></div>
         </form>
+      </div>
     </div>
-</section>
+  </section>
+</main>
 
 <footer>
-    © 2026 <strong>ReBoot</strong> — Datoru serviss, PC būve un 3D risinājumi. | +371 29900538 | reboot.pc.team@gmail.com
+  <div class="container footer-inner">
+    <div><div class="footer-brand">REB<span class="power"></span>OT</div><div>© <span id="year"></span> Reboot PC Team</div></div>
+    <div class="footer-links"><a href="#services" data-i18n="navServices">Услуги</a><a href="#projects" data-i18n="navProjects">Наш опыт</a><a href="#contact" data-i18n="navContact">Контакты</a><a href="mailto:reboot.pc.team@gmail.com">Email</a></div>
+    <div data-i18n="footerLine">Технологии, которые работают.</div>
+  </div>
 </footer>
+<a class="backtop" id="backtop" href="#home" aria-label="Back to top">↑</a>
 
 <script>
-    function setLang(lang, btn) {
-        document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
+const translations = {
+ru:{
+navServices:"Услуги",navProjects:"Наш опыт",navAbout:"О нас",navFaq:"Вопросы",navContact:"Контакты",navOrder:"Оставить заявку",
+heroEyebrow:"REBOOT PC TEAM · LATVIA",heroTitle:'Технологии,<br>которые <span class="accent">работают.</span>',heroText:"Собираем компьютеры под реальные задачи, возвращаем технике скорость, настраиваем программные решения и создаём точные 3D-модели деталей.",heroCta:"Обсудить задачу →",heroMore:"Посмотреть услуги",heroNote1:"Подбор под бюджет",heroNote2:"Б/у и новые комплектующие",heroNote3:"Индивидуальный подход",floatTitle:"От идеи до результата",floatText:"ПК · ремонт · софт · 3D",
+trust1:"Компьютеры под конкретные задачи",trust2:"Практичные программные решения",trust3:"3D-моделирование деталей",trust4:"Поддержка после работы",
+servicesEyebrow:"ЧТО МЫ ДЕЛАЕМ",servicesTitle:'Компьютерные задачи —<br><span class="accent">наша специализация.</span>',servicesText:"От подбора комплектующих до настройки программ и изготовления нестандартных деталей. Сначала разбираемся, что именно вам нужно, а затем предлагаем подходящее решение.",
+s1t:"Сборка компьютеров",s1p:"Подбираем и собираем ПК для дома, работы, игр, монтажа, FPV и других конкретных задач. Возможны новые и проверенные б/у комплектующие.",s2t:"Ремонт и обслуживание",s2p:"Диагностика, чистка от пыли, замена термопасты и термопрокладок, апгрейд, поиск неисправностей и обслуживание ноутбуков и ПК.",s3t:"Программное обеспечение",s3p:"Установка и настройка операционных систем, драйверов, нужных программ, периферии и специализированного ПО.",s4t:"3D-моделирование деталей",s4p:"Воссоздаём по образцу промышленные и технические детали: крепления, шестерни, переходники, корпуса и другие элементы.",s5t:"3D-печать и прототипы",s5p:"Помогаем подготовить модель к печати, подобрать материал и изготовить деталь с учётом формы, нагрузки и условий эксплуатации.",s6t:"Настройка систем и камер",s6p:"Настраиваем мини-компьютеры, подключение камер, сетевые решения и программы для управления оборудованием.",
+aboutEyebrow:"О КОМАНДЕ REBOOT",aboutTitle:'Не просто продаём железо. <span class="accent">Решаем задачи.</span>',aboutText:"Мы считаем, что хороший компьютер — не обязательно самый дорогой. Важно понимать, для чего он нужен. Если устройство используется для браузера, документов или управления оборудованием, нет смысла переплачивать за ненужную мощность.",aboutLi1:"Подбираем комплектующие под реальные потребности",aboutLi2:"Проверяем и обслуживаем б/у детали перед сборкой",aboutLi3:"Можем собрать систему из новых комплектующих по запросу",aboutLi4:"Объясняем варианты простым и понятным языком",aboutLi5:"Остаёмся на связи, если после работы возник вопрос",aboutCta:"Расскажите, что вам нужно →",
+processEyebrow:"ПРОСТО И ПОНЯТНО",processTitle:"Как проходит работа",processText:"Каждый заказ начинается с разговора. Никаких случайных комплектующих и непонятных решений.",step1t:"Заявка",step1p:"Вы описываете задачу и оставляете контакты.",step2t:"Обсуждение",step2p:"Мы уточняем детали, возможности и желаемый бюджет.",step3t:"Решение",step3p:"Согласовываем комплектующие, работы, сроки и стоимость.",step4t:"Готово",step4p:"Выполняем работу, проверяем результат и передаём заказ.",
+projectsEyebrow:"ПРАКТИЧЕСКИЙ ОПЫТ",projectsTitle:'Когда техника снова<br><span class="accent">работает как нужно.</span>',projectsText:"Несколько примеров технических задач, с которыми мы работали: от восстановления старого оборудования до индивидуальных деталей и программных решений.",caseTag1:"Обслуживание · апгрейд",case1t:"Вторая жизнь старого ноутбука",case1p:"Старый ноутбук стал заметно отзывчивее после установки SSD, увеличения оперативной памяти, обслуживания, настройки драйверов и облегчённой операционной системы. Дополнительно настроили программы для комфортного домашнего использования.",caseTag2:"3D-моделирование",case2t:"Восстановление промышленной шестерни",case2p:"По фрагментам сломанной детали восстановили геометрию, подготовили модель, подобрали материал и изготовили несколько экземпляров для производственного оборудования.",caseTag3:"Сети · программное обеспечение",case3t:"Управление камерой через компьютер",case3p:"Настроили мини-компьютер и программное решение для подключения и управления Wi-Fi-камерой без постоянного использования телефона. Предусмотрели сетевое подключение по Wi-Fi и кабелю.",caseTag4:"3D-моделирование · авто",case4t:"Индивидуальные автомобильные крепления",case4p:"По реальной детали измерили сложную форму, изгибы и посадочные места, затем смоделировали пластиковые крепления и вставки, точно подогнанные под конкретный элемент автомобиля.",imageNote:"Иллюстративные фотографии. Изображения показывают тип работ, а не обязательно конкретные детали проектов.",
+specialEyebrow:"НЕ ТОЛЬКО ОБЫЧНЫЙ ПК",specialTitle:'Компьютер должен подходить <span class="accent">именно вам.</span>',specialText:"Подбираем конфигурацию под сценарий использования — без лишних затрат на функции, которые вам не понадобятся.",sp1t:"Дом и повседневные задачи",sp1p:"Интернет, документы, фильмы, учёба и повседневная работа.",sp2t:"Игры и симуляторы",sp2p:"Подбираем баланс процессора, видеокарты, памяти и охлаждения.",sp3t:"Специализированные системы",sp3p:"Для FPV, видеонаблюдения, управления оборудованием и других задач.",priceText:"<strong>Стоимость рассчитывается индивидуально.</strong> Она зависит от задачи, выбранных комплектующих, материалов и объёма работы. Сначала обсудим решение — затем согласуем цену. Никаких скрытых обязательств.",
+faqEyebrow:"ЕСТЬ ВОПРОСЫ?",faqTitle:"Ответы перед заказом",q1:"Вы собираете компьютеры только из новых деталей?",a1:"Нет. Можно использовать проверенные б/у комплектующие — это помогает уложиться в бюджет. По запросу можем подобрать и новые детали из магазинов.",q2:"Можно ли заказать компьютер под определённую задачу?",a2:"Да. Расскажите, какие программы и устройства вы используете. Мы предложим конфигурацию с подходящей производительностью и без ненужных расходов.",q3:"Вы ремонтируете любые ноутбуки?",a3:"Мы рассматриваем разные модели, но не обещаем ремонт каждого устройства. Сначала оцениваем состояние, конструкцию, доступность деталей и целесообразность ремонта.",q4:"Как заказать 3D-модель детали?",a4:"Опишите назначение детали и приложите фотографии или чертёж в ответном письме после связи с нами. Для точной модели может понадобиться физический образец и измерения.",q5:"Сколько стоит работа?",a5:"Единого прайс-листа нет: цена зависит от сложности задачи, комплектующих и материалов. До начала работы мы обсудим объём и согласуем стоимость.",q6:"Можно ли получить помощь после выполнения заказа?",a6:"Да. Если после выполненной работы возникнет вопрос или понадобится консультация по результату, свяжитесь с нами — постараемся помочь.",
+contactEyebrow:"ДАВАЙТЕ ОБСУДИМ",contactTitle:'Есть задача?<br><span class="accent">Мы на связи.</span>',contactText:"Опишите, что нужно сделать. Мы ознакомимся с заявкой и свяжемся с вами, чтобы уточнить детали и обсудить дальнейшие шаги.",phoneLabel:"Телефон",emailLabel:"Электронная почта",hoursTitle:"Время для звонков и встреч",hoursDays:"Понедельник — пятница",hoursNote:"В другое время можно договориться заранее. Суббота и воскресенье — выходные.",formTitle:"Отправить заявку",formText:"Заполните форму — поля со звёздочкой обязательны.",fName:"Имя и фамилия",fPhone:"Телефон",fEmail:"Электронная почта",fService:"Какая услуга вас интересует?",choose:"Выберите услугу",opt1:"Сборка компьютера",opt2:"Ремонт / обслуживание",opt3:"Программное обеспечение",opt4:"3D-моделирование / печать",opt5:"Камеры / сети / оборудование",opt6:"Консультация",opt7:"Другое",fDetails:"Опишите вашу задачу",detailsPlaceholder:"Расскажите подробнее о задаче, устройстве или желаемом результате...",privacy:"Нажимая «Отправить заявку», вы соглашаетесь на использование указанных контактов для ответа на ваш запрос.",send:"Отправить заявку →",footerLine:"Технологии, которые работают.",
+sending:"Отправляем заявку…",sent:"Заявка отправлена! Мы свяжемся с вами.",sendError:"Не удалось отправить заявку. Попробуйте ещё раз или напишите нам на email.",configError:"Почтовый сервис ещё не активирован. Напишите нам напрямую на email."
+},
+lv:{
+navServices:"Pakalpojumi",navProjects:"Mūsu pieredze",navAbout:"Par mums",navFaq:"Jautājumi",navContact:"Kontakti",navOrder:"Pieteikties",
+heroEyebrow:"REBOOT PC TEAM · LATVIJA",heroTitle:'Tehnoloģijas,<br>kas <span class="accent">strādā.</span>',heroText:" komplektējam datorus reāliem uzdevumiem, atjaunojam ierīču ātrdarbību, konfigurējam programmatūras risinājumus un veidojam precīzus detaļu 3D modeļus.",heroCta:"Pārrunāt uzdevumu →",heroMore:"Apskatīt pakalpojumus",heroNote1:"Izvēle atbilstoši budžetam",heroNote2:"Lietotas un jaunas detaļas",heroNote3:"Individuāla pieeja",floatTitle:"No idejas līdz rezultātam",floatText:"Datori · remonts · programmatūra · 3D",
+trust1:"Datori konkrētiem uzdevumiem",trust2:"Praktiski programmatūras risinājumi",trust3:"Detaļu 3D modelēšana",trust4:"Atbalsts arī pēc darba",
+servicesEyebrow:"KO MĒS DARĀM",servicesTitle:'Datoru uzdevumi —<br><span class="accent">mūsu specializācija.</span>',servicesText:"No komponentu izvēles līdz programmu konfigurēšanai un nestandarta detaļu izgatavošanai. Vispirms noskaidrojam jūsu vajadzības, pēc tam piedāvājam piemērotu risinājumu.",
+s1t:"Datoru komplektēšana",s1p:"Izvēlamies un komplektējam datorus mājām, darbam, spēlēm, montāžai, FPV un citiem konkrētiem uzdevumiem. Pieejamas jaunas un pārbaudītas lietotas komponentes.",s2t:"Remonts un apkope",s2p:"Diagnostika, tīrīšana no putekļiem, termopastas un termopaliktņu maiņa, jaunināšana, kļūmju meklēšana un datoru apkope.",s3t:"Programmatūra",s3p:"Operētājsistēmu, draiveru, nepieciešamo programmu, perifērijas ierīču un specializētas programmatūras uzstādīšana un konfigurēšana.",s4t:"Detaļu 3D modelēšana",s4p:"Pēc parauga atjaunojam rūpnieciskas un tehniskas detaļas: stiprinājumus, zobratus, adapterus, korpusus un citus elementus.",s5t:"3D druka un prototipi",s5p:"Palīdzam sagatavot modeli drukai, izvēlēties materiālu un izgatavot detaļu, ņemot vērā formu, slodzi un ekspluatācijas apstākļus.",s6t:"Kameru un sistēmu konfigurēšana",s6p:"Konfigurējam mini datorus, kameru pieslēgumus, tīkla risinājumus un iekārtu vadības programmas.",
+aboutEyebrow:"PAR REBOOT KOMANDU",aboutTitle:'Mēs nepārdodam tikai detaļas. <span class="accent">Mēs risinām uzdevumus.</span>',aboutText:"Mēs uzskatām, ka labs dators ne vienmēr ir visdārgākais. Svarīgi saprast, kādam nolūkam tas vajadzīgs. Ja ierīce paredzēta pārlūkošanai, dokumentiem vai iekārtu vadībai, nav jāpārmaksā par nevajadzīgu jaudu.",aboutLi1:"Izvēlamies komponentes atbilstoši reālajām vajadzībām",aboutLi2:"Pirms komplektēšanas pārbaudām un apkopjam lietotās detaļas",aboutLi3:"Pēc pieprasījuma varam komplektēt sistēmu no jaunām komponentēm",aboutLi4:"Vienkārši un saprotami izskaidrojam iespējas",aboutLi5:"Esam sasniedzami, ja pēc darba rodas jautājumi",aboutCta:"Pastāstiet, kas jums nepieciešams →",
+processEyebrow:"VIENKĀRŠI UN SAPROTAMI",processTitle:"Kā notiek darbs",processText:"Katrs pasūtījums sākas ar sarunu. Nekādu nejauši izvēlētu komponenšu vai neskaidru risinājumu.",step1t:"Pieteikums",step1p:"Jūs aprakstāt uzdevumu un norādāt kontaktinformāciju.",step2t:"Saruna",step2p:"Precizējam detaļas, iespējas un vēlamo budžetu.",step3t:"Risinājums",step3p:"Saskaņojam komponentes, darbus, termiņus un cenu.",step4t:"Gatavs",step4p:"Veicam darbu, pārbaudām rezultātu un nododam pasūtījumu.",
+projectsEyebrow:"PRAKTISKĀ PIEREDZE",projectsTitle:'Kad tehnika atkal<br><span class="accent">darbojas, kā vajag.</span>',projectsText:"Daži tehnisko uzdevumu piemēri, ar kuriem esam strādājuši — no vecu ierīču atjaunošanas līdz individuālām detaļām un programmatūras risinājumiem.",caseTag1:"Apkope · jaunināšana",case1t:"Veca klēpjdatora otrā dzīve",case1p:"Vecais klēpjdators kļuva ievērojami atsaucīgāks pēc SSD uzstādīšanas, operatīvās atmiņas palielināšanas, apkopes, draiveru konfigurēšanas un vieglākas operētājsistēmas uzstādīšanas. Papildus tika konfigurētas programmas ērtai lietošanai mājās.",caseTag2:"3D modelēšana",case2t:"Rūpnieciska zobrata atjaunošana",case2p:"Pēc salūzušās detaļas fragmentiem atjaunojām ģeometriju, sagatavojām modeli, izvēlējāmies materiālu un izgatavojām vairākus eksemplārus ražošanas iekārtai.",caseTag3:"Tīkli · programmatūra",case3t:"Kameras vadība no datora",case3p:"Konfigurējām mini datoru un programmatūras risinājumu Wi-Fi kameras pieslēgšanai un vadībai bez pastāvīgas tālruņa izmantošanas. Nodrošinājām savienojumu gan ar Wi-Fi, gan kabeli.",caseTag4:"3D modelēšana · auto",case4t:"Individuāli automašīnas stiprinājumi",case4p:"Pēc īstas detaļas izmērījām sarežģīto formu, izliekumus un stiprinājuma vietas, pēc tam modelējām plastmasas stiprinājumus un ieliktņus, kas precīzi pielāgoti konkrētajai automašīnas detaļai.",imageNote:"Ilustratīvi attēli. Fotogrāfijas parāda darbu veidu, nevis obligāti konkrētā projekta detaļas.",
+specialEyebrow:"NE TIKAI PARASTS DATORS",specialTitle:'Datoram jābūt piemērotam <span class="accent">tieši jums.</span>',specialText:"Izvēlamies konfigurāciju atbilstoši lietošanas scenārijam — bez liekiem izdevumiem par funkcijām, kas jums nebūs vajadzīgas.",sp1t:"Mājām un ikdienas darbiem",sp1p:"Internets, dokumenti, filmas, mācības un ikdienas darbs.",sp2t:"Spēlēm un simulatoriem",sp2p:"Izvēlamies līdzsvaru starp procesoru, videokarti, atmiņu un dzesēšanu.",sp3t:"Specializētas sistēmas",sp3p:"FPV, videonovērošanai, iekārtu vadībai un citiem uzdevumiem.",priceText:"<strong>Cena tiek aprēķināta individuāli.</strong> Tā ir atkarīga no uzdevuma, izvēlētajām komponentēm, materiāliem un darba apjoma. Vispirms apspriedīsim risinājumu, pēc tam vienosimies par cenu. Bez slēptām saistībām.",
+faqEyebrow:"IR JAUTĀJUMI?",faqTitle:"Atbildes pirms pasūtījuma",q1:"Vai komplektējat datorus tikai no jaunām detaļām?",a1:"Nē. Var izmantot pārbaudītas lietotas komponentes — tas palīdz iekļauties budžetā. Pēc pieprasījuma varam izvēlēties arī jaunas detaļas veikalos.",q2:"Vai var pasūtīt datoru konkrētam uzdevumam?",a2:"Jā. Pastāstiet, kādas programmas un ierīces izmantojat. Piedāvāsim konfigurāciju ar atbilstošu veiktspēju un bez liekiem izdevumiem.",q3:"Vai remontējat jebkuru klēpjdatoru?",a3:"Izskatām dažādus modeļus, taču negarantējam katras ierīces remontu. Vispirms novērtējam stāvokli, konstrukciju, detaļu pieejamību un remonta lietderību.",q4:"Kā pasūtīt detaļas 3D modeli?",a4:"Aprakstiet detaļas pielietojumu un pēc saziņas ar mums nosūtiet fotogrāfijas vai rasējumu. Precīzam modelim var būt vajadzīgs fizisks paraugs un mērījumi.",q5:"Cik maksā darbs?",a5:"Vienotas cenu lapas nav: cena atkarīga no uzdevuma sarežģītības, komponentēm un materiāliem. Pirms darba apspriedīsim apjomu un saskaņosim cenu.",q6:"Vai pēc pasūtījuma izpildes var saņemt palīdzību?",a6:"Jā. Ja pēc paveiktā darba rodas jautājums vai nepieciešama konsultācija par rezultātu, sazinieties ar mums — centīsimies palīdzēt.",
+contactEyebrow:"PARUNĀSIM",contactTitle:'Ir uzdevums?<br><span class="accent">Esam sasniedzami.</span>',contactText:"Aprakstiet, kas nepieciešams. Iepazīsimies ar pieteikumu un sazināsimies ar jums, lai precizētu detaļas un vienotos par nākamajiem soļiem.",phoneLabel:"Tālrunis",emailLabel:"E-pasts",hoursTitle:"Laiks zvaniem un tikšanās reizēm",hoursDays:"Pirmdiena — piektdiena",hoursNote:"Citā laikā varam vienoties iepriekš. Sestdiena un svētdiena — brīvdienas.",formTitle:"Nosūtīt pieteikumu",formText:"Aizpildiet formu — lauki ar zvaigznīti ir obligāti.",fName:"Vārds un uzvārds",fPhone:"Tālrunis",fEmail:"E-pasts",fService:"Kāds pakalpojums jūs interesē?",choose:"Izvēlieties pakalpojumu",opt1:"Datora komplektēšana",opt2:"Remonts / apkope",opt3:"Programmatūra",opt4:"3D modelēšana / druka",opt5:"Kameras / tīkli / iekārtas",opt6:"Konsultācija",opt7:"Cits",fDetails:"Aprakstiet savu uzdevumu",detailsPlaceholder:"Pastāstiet vairāk par uzdevumu, ierīci vai vēlamo rezultātu...",privacy:"Nospiežot “Nosūtīt pieteikumu”, jūs piekrītat norādītās kontaktinformācijas izmantošanai atbildes sniegšanai.",send:"Nosūtīt pieteikumu →",footerLine:"Tehnoloģijas, kas strādā.",
+sending:"Nosūtām pieteikumu…",sent:"Pieteikums nosūtīts! Sazināsimies ar jums.",sendError:"Pieteikumu neizdevās nosūtīt. Mēģiniet vēlreiz vai rakstiet mums uz e-pastu.",configError:"E-pasta pakalpojums vēl nav aktivizēts. Rakstiet mums tieši uz e-pastu."
+},
+en:{
+navServices:"Services",navProjects:"Our work",navAbout:"About us",navFaq:"FAQ",navContact:"Contact",navOrder:"Send a request",
+heroEyebrow:"REBOOT PC TEAM · LATVIA",heroTitle:'Technology<br>that <span class="accent">works.</span>',heroText:"We build computers for real-world needs, bring older devices back to life, configure software solutions and create accurate 3D models of technical parts.",heroCta:"Discuss your project →",heroMore:"Explore services",heroNote1:"Built around your budget",heroNote2:"New and tested used parts",heroNote3:"A tailored approach",floatTitle:"From idea to result",floatText:"PCs · repair · software · 3D",
+trust1:"Computers for specific needs",trust2:"Practical software solutions",trust3:"3D part modelling",trust4:"Support after the work",
+servicesEyebrow:"WHAT WE DO",servicesTitle:'Computer solutions —<br><span class="accent">our speciality.</span>',servicesText:"From choosing components to configuring software and making custom parts. We first understand what you need, then suggest a suitable solution.",
+s1t:"Custom PC builds",s1p:"We select and build PCs for home, work, gaming, editing, FPV and other specific tasks. New and tested used components are available.",s2t:"Repair and maintenance",s2p:"Diagnostics, dust cleaning, thermal paste and pad replacement, upgrades, troubleshooting and maintenance for desktops and laptops.",s3t:"Software solutions",s3p:"Installation and configuration of operating systems, drivers, essential applications, peripherals and specialised software.",s4t:"3D part modelling",s4p:"We recreate industrial and technical parts from samples: mounts, gears, adapters, housings and other components.",s5t:"3D printing and prototypes",s5p:"We help prepare models for printing, choose materials and produce parts with shape, load and operating conditions in mind.",s6t:"Camera and system setup",s6p:"We configure mini PCs, camera connections, network solutions and software for equipment control.",
+aboutEyebrow:"ABOUT REBOOT",aboutTitle:'More than selling hardware. <span class="accent">We solve problems.</span>',aboutText:"We believe a good computer does not have to be the most expensive one. What matters is understanding its purpose. If a device is used for browsing, documents or equipment control, there is no reason to pay for power you do not need.",aboutLi1:"Components selected for your actual needs",aboutLi2:"Used parts checked and serviced before a build",aboutLi3:"New components available on request",aboutLi4:"Options explained in clear, simple language",aboutLi5:"We stay available if questions come up afterwards",aboutCta:"Tell us what you need →",
+processEyebrow:"SIMPLE AND CLEAR",processTitle:"How it works",processText:"Every request starts with a conversation. No random components and no confusing decisions.",step1t:"Request",step1p:"Tell us what you need and leave your contact details.",step2t:"Discussion",step2p:"We clarify the details, options and your preferred budget.",step3t:"Plan",step3p:"We agree on parts, work, timing and the price.",step4t:"Complete",step4p:"We do the work, check the result and hand it over.",
+projectsEyebrow:"HANDS-ON EXPERIENCE",projectsTitle:'Making technology work<br><span class="accent">the way it should.</span>',projectsText:"A few examples of technical challenges we have worked on, from restoring older devices to custom parts and software solutions.",caseTag1:"Maintenance · upgrade",case1t:"A second life for an older laptop",case1p:"An older laptop became noticeably more responsive after an SSD upgrade, increased memory, maintenance, driver setup and a lightweight operating system. We also configured software for comfortable everyday use.",caseTag2:"3D modelling",case2t:"Recreating an industrial gear",case2p:"Using fragments of a broken part, we reconstructed its geometry, prepared a model, selected a material and produced several replacements for production equipment.",caseTag3:"Networking · software",case3t:"Controlling a camera from a computer",case3p:"We configured a mini PC and software solution to connect to and control a Wi-Fi camera without relying on a phone. Both Wi-Fi and wired network connections were considered.",caseTag4:"3D modelling · automotive",case4t:"Custom automotive mounting parts",case4p:"We measured the complex shape, curves and mounting points of a real part, then modelled plastic mounts and inserts precisely fitted to a specific vehicle component.",imageNote:"Illustrative photos. Images show the type of work and may not depict the exact project components.",
+specialEyebrow:"MORE THAN A STANDARD PC",specialTitle:'A computer should fit <span class="accent">your needs.</span>',specialText:"We choose a configuration around how you will use it, without spending extra on features you do not need.",sp1t:"Home and everyday use",sp1p:"Browsing, documents, films, studying and everyday work.",sp2t:"Gaming and simulators",sp2p:"A balanced choice of processor, graphics card, memory and cooling.",sp3t:"Special-purpose systems",sp3p:"For FPV, video surveillance, equipment control and other tasks.",priceText:"<strong>Pricing is tailored to each project.</strong> It depends on the task, selected components, materials and amount of work. We discuss the solution first and agree on the price before proceeding. No hidden commitments.",
+faqEyebrow:"HAVE QUESTIONS?",faqTitle:"Before you order",q1:"Do you build computers only with new parts?",a1:"No. Tested used components can help keep the build within budget. We can also source new parts from retailers on request.",q2:"Can I order a PC for a specific task?",a2:"Yes. Tell us which programs and devices you use. We will suggest a suitable configuration without unnecessary spending.",q3:"Can you repair every laptop?",a3:"We consider different models, but cannot promise that every device can be repaired. We first assess its condition, design, parts availability and whether repair makes sense.",q4:"How do I order a 3D model of a part?",a4:"Describe what the part does and send photos or a drawing after we get in touch. An accurate model may require a physical sample and measurements.",q5:"How much does the work cost?",a5:"There is no single price list. The cost depends on complexity, components and materials. We discuss the scope and agree on the price before starting.",q6:"Can I get help after the work is complete?",a6:"Yes. If you have a question or need advice about the result, contact us and we will do our best to help.",
+contactEyebrow:"LET'S TALK",contactTitle:'Have a project?<br><span class="accent">We are here.</span>',contactText:"Tell us what you need. We will review your request and contact you to clarify the details and discuss the next steps.",phoneLabel:"Phone",emailLabel:"Email",hoursTitle:"Hours for calls and meetings",hoursDays:"Monday — Friday",hoursNote:"Other times can be arranged in advance. Saturday and Sunday are days off.",formTitle:"Send a request",formText:"Complete the form. Fields marked with an asterisk are required.",fName:"Full name",fPhone:"Phone",fEmail:"Email address",fService:"What service do you need?",choose:"Choose a service",opt1:"Custom PC build",opt2:"Repair / maintenance",opt3:"Software",opt4:"3D modelling / printing",opt5:"Cameras / networks / equipment",opt6:"Consultation",opt7:"Other",fDetails:"Describe your project",detailsPlaceholder:"Tell us more about the task, device or result you are looking for...",privacy:"By sending this request, you agree that we may use the contact details provided to respond to you.",send:"Send request →",footerLine:"Technology that works.",
+sending:"Sending your request…",sent:"Request sent! We will be in touch.",sendError:"The request could not be sent. Please try again or email us directly.",configError:"The email service has not been activated yet. Please contact us directly by email."
+}
+};
 
-        document.querySelectorAll('[data-lv]').forEach(el => {
-            el.textContent = el.getAttribute('data-' + lang);
-        });
+let currentLang = "ru";
+const languageSelect = document.getElementById("language");
+function setLanguage(lang){
+  currentLang = translations[lang] ? lang : "ru";
+  document.documentElement.lang = currentLang;
+  document.querySelectorAll("[data-i18n]").forEach(el=>{
+    const key=el.getAttribute("data-i18n");
+    if(translations[currentLang][key]!==undefined) el.innerHTML=translations[currentLang][key];
+  });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>{
+    const key=el.getAttribute("data-i18n-placeholder");
+    if(translations[currentLang][key]!==undefined) el.placeholder=translations[currentLang][key];
+  });
+  languageSelect.value=currentLang;
+}
+languageSelect.addEventListener("change",e=>setLanguage(e.target.value));
+document.getElementById("year").textContent=new Date().getFullYear();
+const menuToggle=document.getElementById("menuToggle"), navlinks=document.getElementById("navlinks");
+menuToggle.addEventListener("click",()=>navlinks.classList.toggle("open"));
+navlinks.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>navlinks.classList.remove("open")));
+const backtop=document.getElementById("backtop");
+window.addEventListener("scroll",()=>backtop.classList.toggle("show",window.scrollY>500));
+const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("visible");observer.unobserve(entry.target)}}),{threshold:.12});
+document.querySelectorAll(".reveal").forEach(el=>observer.observe(el));
+
+/*
+  FORM SETUP:
+  This static site uses FormSubmit to deliver requests to reboot.pc.team@gmail.com.
+  On the first real submission, FormSubmit may send an activation email to that inbox.
+  Open that activation email and confirm the address. After activation, submissions are delivered there.
+*/
+const form=document.getElementById("requestForm"), statusBox=document.getElementById("formStatus"), submitBtn=document.getElementById("submitBtn");
+form.addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(form.querySelector('[name="_honey"]').value) return;
+  const t=translations[currentLang];
+  statusBox.textContent=t.sending;
+  submitBtn.disabled=true;
+  const original=submitBtn.textContent;
+  submitBtn.textContent="…";
+  const data=new FormData(form);
+  data.append("_subject","ВНИМАНИЕ — НОВАЯ ЗАЯВКА С САЙТА REBOOT");
+  data.append("_template","table");
+  data.append("_captcha","false");
+  data.append("Язык сайта",currentLang.toUpperCase());
+  try{
+    const response=await fetch("https://formsubmit.co/ajax/reboot.pc.team@gmail.com",{
+      method:"POST",body:data,headers:{"Accept":"application/json"}
+    });
+    const result=await response.json();
+    if(response.ok && result.success){
+      statusBox.textContent=t.sent;
+      form.reset();
+    }else{
+      statusBox.textContent=t.sendError;
     }
+  }catch(err){
+    statusBox.textContent=t.sendError;
+  }finally{
+    submitBtn.disabled=false;
+    submitBtn.textContent=original;
+  }
+});
+setLanguage("ru");
 </script>
-
 </body>
 </html>
+'''
+path = Path("/mnt/data/index.html")
+path.write_text(html, encoding="utf-8")
+print(f"Created {path} ({path.stat().st_size:,} bytes)")
